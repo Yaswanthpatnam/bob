@@ -1,0 +1,796 @@
+/* ==========================================================================
+   Bob Portfolio — Screenprint Blue Canvas (Responsive Across All Ratios)
+   ========================================================================== */
+
+:root {
+  --print-blue: #024d95;
+  --print-blue-deep: #013c78;
+  --ink-cream: #ede8dc;
+  --ink-white: #f0efed;
+  --ink-dark: #051124;
+
+  --font-pacific: 'Rubik', sans-serif;
+  --font-brief: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-chalk: 'Gloria Hallelujah', cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--print-blue);
+  color: var(--ink-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Continuous screenprint-blue textured background */
+.blue-print-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--print-blue);
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.045) 0%, transparent 62%),
+    radial-gradient(circle at 18% 85%, rgba(1, 30, 66, 0.35) 0%, transparent 55%);
+}
+
+/* Tactile paper/risograph grain across all viewports */
+.print-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0.24;
+  mix-blend-mode: overlay;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.05) 0px,
+      rgba(0, 0, 0, 0.05) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+}
+
+/* Bottom-to-top pushed-card wind gust overlay */
+.wind-gust-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 28;
+  overflow: hidden;
+}
+
+.wind-card-sheet {
+  position: absolute;
+  top: 0;
+  height: 110vh;
+  border-top: 2px solid rgba(240, 239, 237, 0.36);
+  box-shadow: 0 -14px 36px rgba(1, 24, 54, 0.35);
+  transform: translateY(115vh) rotate(var(--card-rot, 0deg));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.viewport-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+}
+
+/* Shared hand-drawn border canvas */
+.vp2-border-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* ==========================================================================
+   VIEWPORT 1: Kinetic 4-Border Focus Lines + Pacific Arch Headline
+   ========================================================================== */
+.vp1-layer {
+  z-index: 10;
+  display: grid;
+  place-items: center;
+}
+
+.focus-border-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vp1-center {
+  position: relative;
+  z-index: 15;
+  width: min(86vw, 90dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.pacific-title-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pacific-headline-zoom {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.pacific-arch-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.pacific-kicker-svg {
+  font-family: var(--font-pacific);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 0.22em;
+  opacity: 0.92;
+}
+
+.pacific-main-svg {
+  font-family: var(--font-pacific);
+  font-weight: 900;
+  font-size: 74px;
+  letter-spacing: 0.035em;
+}
+
+.pacific-sub-svg {
+  font-family: var(--font-pacific);
+  font-weight: 900;
+  font-size: 50px;
+  letter-spacing: 0.14em;
+  opacity: 0.96;
+}
+
+.intro-brief {
+  margin: clamp(0.45rem, 1.4dvh, 1.5rem) 0 0;
+  max-width: min(36ch, 76vw);
+  font-family: var(--font-brief);
+  font-weight: 400;
+  font-size: clamp(0.72rem, min(3.15vw, 1.85dvh), 1.65rem);
+  line-height: 1.56;
+  letter-spacing: 0.02em;
+  color: rgba(237, 232, 220, 0.88);
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   VIEWPORT 2: Portrait (Top in Portrait / Left in Landscape) + Chalk Intro
+   ========================================================================== */
+.vp2-layer {
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1.05fr) auto;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(22px, 3.6dvh, 52px) clamp(22px, 5vw, 68px);
+  gap: clamp(0.6rem, 2dvh, 1.8rem);
+}
+
+.vp2-portrait-col {
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portrait-screenprint-canvas {
+  height: min(46dvh, 96vw);
+  width: auto;
+  max-width: 84vw;
+  aspect-ratio: 754 / 966;
+  display: block;
+}
+
+.vp2-chalk-col {
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(0.35rem, 1.5vw, 1.5rem) clamp(0.35rem, 1.5dvh, 1.2rem);
+}
+
+.chalk-intro-wrap {
+  width: min(640px, 100%);
+}
+
+.chalk-text-block {
+  filter: url(#chalkPorous);
+}
+
+.chalk-lead {
+  margin: 0 0 0.3em;
+  font-family: var(--font-chalk);
+  font-size: clamp(1.32rem, min(5.4vw, 3.4dvh), 3.2rem);
+  line-height: 1.25;
+  color: rgba(244, 242, 236, 0.98);
+  letter-spacing: 0.02em;
+  min-height: 1.25em;
+}
+
+.chalk-paragraph {
+  margin: 0;
+  font-family: var(--font-chalk);
+  font-size: clamp(0.92rem, min(3.85vw, 2.45dvh), 2.15rem);
+  line-height: 1.48;
+  color: rgba(244, 242, 236, 0.94);
+  letter-spacing: 0.015em;
+}
+
+/* ==========================================================================
+   VIEWPORT 3: Portrait -> Flipbook TOP + Story BOTTOM
+   ========================================================================== */
+.vp3-layer {
+  z-index: 22;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: space-between;
+  justify-items: center;
+  padding: clamp(24px, 3.8dvh, 52px) clamp(22px, 5vw, 68px);
+  gap: clamp(0.5rem, 1.8dvh, 1.8rem);
+}
+
+.vp3-right-col {
+  order: 1;
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vp3-left-col {
+  order: 2;
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vp3-chalk-wrap {
+  width: min(680px, 100%);
+}
+
+.vp3-chalk-block {
+  filter: url(#chalkPorousCrisp);
+}
+
+.vp3-chalk-para {
+  margin: 0 0 0.58em;
+  font-family: var(--font-chalk);
+  font-size: clamp(0.68rem, min(3.15vw, 1.65dvh), 1.48rem);
+  line-height: 1.46;
+  color: #ffffff;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.015em;
+}
+
+.vp3-chalk-para:last-child {
+  margin-bottom: 0;
+}
+
+.flipbook-desk-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  perspective: 1100px;
+}
+
+.flipbook-pad-canvas {
+  height: min(47dvh, 102vw);
+  width: auto;
+  max-width: 84vw;
+  aspect-ratio: 440 / 560;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform: rotate(-1.6deg) rotateX(6deg) rotateY(-4deg);
+  transition: transform 0.25s ease;
+}
+
+.flipbook-pad-canvas:active {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+   VIEWPORT 4: Portrait -> SOME OF MY WORK TOP + Earphones Portrait BOTTOM
+   ========================================================================== */
+.vp4-layer {
+  z-index: 23;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1.15fr) auto;
+  justify-items: center;
+  padding: clamp(24px, 3.8dvh, 52px) clamp(22px, 5vw, 68px) clamp(16px, 2.6dvh, 38px);
+  gap: clamp(0.45rem, 1.4dvh, 1.5rem);
+}
+
+.vp4-right-col {
+  order: 1;
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vp4-left-col {
+  order: 2;
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vp4-sketch-canvas {
+  height: min(32dvh, 58vw);
+  width: auto;
+  max-width: 84vw;
+  aspect-ratio: 640 / 451;
+  display: block;
+}
+
+.collage-poster-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.collage-poster-stage {
+  position: relative;
+  height: min(51dvh, 104vw);
+  width: auto;
+  max-width: 84vw;
+  aspect-ratio: 460 / 560;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(1.1deg);
+}
+
+.collage-sheet-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.collage-scraps-stack {
+  position: relative;
+  width: 78%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.3cqw;
+  z-index: 5;
+  padding-top: 1.5cqw;
+}
+
+.collage-mask-slot {
+  position: relative;
+  display: flex;
+  overflow: visible;
+}
+
+.collage-mask-slot.slot-1 { justify-content: flex-start; padding-left: 2%; }
+.collage-mask-slot.slot-2 { justify-content: flex-end; padding-right: 6%; margin-top: -1.4cqw; }
+.collage-mask-slot.slot-3 { justify-content: flex-start; padding-left: 12%; margin-top: -1cqw; }
+.collage-mask-slot.slot-4 { justify-content: flex-end; padding-right: 2%; margin-top: -1.4cqw; }
+
+.collage-scrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 2.2cqw 5.4cqw 2.4cqw;
+  cursor: pointer;
+  touch-action: manipulation;
+  will-change: transform;
+  box-shadow: 0 7px 18px rgba(8, 12, 18, 0.34);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='scraptex'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23scraptex)' opacity='0.14'/%3E%3C/svg%3E");
+  clip-path: polygon(
+    1.2% 3%, 12% 0.4%, 25% 2.8%, 38% 0.2%, 53% 3%, 68% 0.5%, 82% 2.6%, 94% 0.3%, 99% 3%,
+    99.6% 24%, 97.6% 48%, 99.6% 74%, 98.4% 96%,
+    87% 99.5%, 73% 96.5%, 59% 99.2%, 44% 96.2%, 28% 99.4%, 14% 96.8%, 1.5% 98.6%,
+    0.2% 72%, 2.2% 46%, 0.3% 22%
+  );
+  transition: box-shadow 0.25s ease;
+}
+
+.collage-scrap:hover,
+.collage-scrap:focus-visible {
+  z-index: 30;
+  box-shadow: 0 20px 36px rgba(6, 10, 18, 0.52);
+  outline: none;
+}
+
+.collage-scrap:active {
+  transform: translateY(-6px) scale(1.03);
+}
+
+.collage-scrap.tone-black {
+  background-color: #111318;
+  color: #f1eee4;
+}
+
+.collage-scrap.tone-maroon {
+  background-color: #6f161f;
+  color: #f2efe5;
+}
+
+.collage-scrap.tone-yellow {
+  background-color: #dfc244;
+  color: #111318;
+}
+
+.collage-scrap.tone-dark-cream {
+  background-color: #e4dfd0;
+  color: #111318;
+  border-left: 1.4cqw solid #6f161f;
+}
+
+.collage-word {
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 13.5cqw;
+  line-height: 0.94;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   VIEWPORT 5: Animated Cliff + Ocean + Boat + Seagulls + Chalk Contacts
+   ========================================================================== */
+.vp5-layer {
+  z-index: 24;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vp5-scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vp5-top-left-sky {
+  position: absolute;
+  top: clamp(22px, 4.4dvh, 64px);
+  left: clamp(24px, 5.5vw, 72px);
+  right: clamp(24px, 5.5vw, 72px);
+  z-index: 28;
+  pointer-events: auto;
+}
+
+.vp5-contact-wrap {
+  max-width: min(560px, 100%);
+}
+
+.vp5-chalk-block {
+  filter: url(#chalkPorousCrisp);
+}
+
+.vp5-chalk-heading {
+  margin: 0 0 0.45em;
+  font-family: var(--font-chalk);
+  font-size: clamp(1.36rem, min(6.1vw, 3.8dvh), 3.3rem);
+  font-weight: 400;
+  line-height: 1.22;
+  color: rgba(244, 242, 236, 0.98);
+  letter-spacing: 0.02em;
+}
+
+.vp5-contact-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.32rem, 1dvh, 0.75rem);
+}
+
+.vp5-chalk-link {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 36px;
+  text-decoration: none;
+  font-family: var(--font-chalk);
+  color: rgba(244, 242, 236, 0.95);
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.vp5-email-link {
+  font-size: clamp(0.95rem, min(4.1vw, 2.5dvh), 2rem);
+  line-height: 1.32;
+}
+
+.vp5-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(0.55rem, 1.5vw, 1.2rem);
+}
+
+.vp5-social-link {
+  font-size: clamp(0.92rem, min(3.85vw, 2.35dvh), 1.85rem);
+  line-height: 1.32;
+}
+
+.vp5-chalk-sep {
+  font-family: var(--font-chalk);
+  font-size: clamp(0.88rem, min(3.5vw, 2.1dvh), 1.7rem);
+  color: rgba(244, 242, 236, 0.65);
+  user-select: none;
+}
+
+.vp5-chalk-underline {
+  width: 100%;
+  height: clamp(5px, 0.8dvh, 10px);
+  margin-top: 1px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.vp5-chalk-link:hover,
+.vp5-chalk-link:focus-visible {
+  color: #ffffff;
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.vp5-chalk-link:hover .vp5-chalk-underline,
+.vp5-chalk-link:focus-visible .vp5-chalk-underline {
+  transform: scaleX(1.05);
+}
+
+/* ==========================================================================
+   LANDSCAPE / DESKTOP / TABLET-LANDSCAPE / 1080p / 4K UHD / TV / WIDE PHONES
+   Triggered strictly by landscape geometry so portrait iPads stay stacked!
+   ========================================================================== */
+@media (min-aspect-ratio: 10/9) and (min-width: 640px) {
+  .vp1-center {
+    width: min(1720px, 68vw, 118dvh);
+  }
+
+  .intro-brief {
+    margin-top: clamp(0.55rem, 1.5dvh, 1.8rem);
+    max-width: 48ch;
+    font-size: clamp(0.68rem, min(1.02vw, 1.85dvh), 2rem);
+  }
+
+  /* VP2 Landscape */
+  .vp2-layer {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    padding: clamp(18px, 3.8dvh, 64px) clamp(24px, 4.5vw, 110px);
+    gap: clamp(1rem, 3vw, 4.5rem);
+  }
+
+  .vp2-portrait-col {
+    justify-content: flex-start;
+    padding-left: clamp(0.75rem, 3.2vw, 5.5rem);
+  }
+
+  .portrait-screenprint-canvas {
+    height: min(82dvh, 52vw);
+    max-width: 44vw;
+  }
+
+  .vp2-chalk-col {
+    justify-content: flex-start;
+    padding: 1rem clamp(0.75rem, 3vw, 4.5rem) 1rem 0.5rem;
+  }
+
+  .chalk-intro-wrap {
+    width: min(44vw, 78dvh);
+  }
+
+  .chalk-lead {
+    font-size: clamp(1.15rem, min(3vw, 5.2dvh), 5.2rem);
+  }
+
+  .chalk-paragraph {
+    font-size: clamp(0.82rem, min(1.85vw, 3.25dvh), 3.1rem);
+    line-height: 1.5;
+  }
+
+  /* VP3 Landscape: Story LEFT, Flipbook RIGHT */
+  .vp3-layer {
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-rows: 1fr;
+    align-content: center;
+    padding: clamp(18px, 4.2dvh, 72px) clamp(26px, 5vw, 120px);
+    gap: clamp(1rem, 3.5vw, 5.5rem);
+  }
+
+  .vp3-left-col {
+    order: 1;
+    justify-content: flex-start;
+  }
+
+  .vp3-right-col {
+    order: 2;
+  }
+
+  .vp3-chalk-wrap {
+    width: min(46vw, 78dvh);
+  }
+
+  .vp3-chalk-para {
+    font-size: clamp(0.64rem, min(1.16vw, 2.1dvh), 2.15rem);
+    line-height: 1.58;
+    margin-bottom: 0.78em;
+  }
+
+  .flipbook-pad-canvas {
+    height: min(76dvh, 42vw * 1.27);
+    max-width: 42vw;
+  }
+
+  /* VP4 Landscape: Earphones Portrait LEFT, Collage Poster RIGHT */
+  .vp4-layer {
+    grid-template-columns: 0.95fr 1.05fr;
+    grid-template-rows: 1fr;
+    padding: clamp(18px, 4dvh, 68px) clamp(24px, 5vw, 110px);
+    gap: clamp(1rem, 3.5vw, 5.5rem);
+  }
+
+  .vp4-left-col {
+    order: 1;
+    align-items: center;
+  }
+
+  .vp4-right-col {
+    order: 2;
+  }
+
+  .vp4-sketch-canvas {
+    width: min(44vw, 82dvh);
+    max-height: 82dvh;
+    height: auto;
+  }
+
+  .collage-poster-stage {
+    height: min(78dvh, 42vw * 1.21);
+    max-width: 42vw;
+  }
+
+  /* VP5 Landscape */
+  .vp5-top-left-sky {
+    top: clamp(18px, 6dvh, 130px);
+    left: clamp(24px, 5vw, 160px);
+    right: clamp(24px, 42vw, 960px);
+  }
+
+  .vp5-contact-wrap {
+    max-width: min(48vw, 82dvh);
+  }
+
+  .vp5-chalk-heading {
+    font-size: clamp(1.05rem, min(2.85vw, 5.2dvh), 4.6rem);
+    margin-bottom: 0.42em;
+  }
+
+  .vp5-chalk-link {
+    min-height: unset;
+  }
+
+  .vp5-email-link {
+    font-size: clamp(0.76rem, min(1.65vw, 3.1dvh), 2.7rem);
+  }
+
+  .vp5-social-link {
+    font-size: clamp(0.74rem, min(1.5vw, 2.8dvh), 2.4rem);
+  }
+
+  .vp5-chalk-sep {
+    font-size: clamp(0.72rem, min(1.4vw, 2.6dvh), 2.2rem);
+  }
+}
+
+/* Ultra-short landscape phone safety net (e.g., 667x375 / 844x390 landscape) */
+@media (min-aspect-ratio: 10/9) and (max-height: 460px) {
+  .vp3-layer,
+  .vp4-layer,
+  .vp2-layer {
+    padding: 16px 26px;
+    gap: 1rem;
+  }
+
+  .vp3-chalk-para {
+    font-size: clamp(0.58rem, 1.95dvh, 0.78rem);
+    line-height: 1.4;
+    margin-bottom: 0.45em;
+  }
+
+  .vp5-top-left-sky {
+    top: 16px;
+    left: 26px;
+  }
+
+  .vp5-contact-actions {
+    gap: 0.18rem;
+  }
+}
