@@ -25,11 +25,12 @@ const CONTACTS = {
  * Top-left porous white chalk closing heading & contact links over the #024d95 sky,
  * written live in parallel sync with the Viewport 5 hand-drawn border.
  */
-export default function ViewportFiveContact({ progressRef }) {
+export default function ViewportFiveContact({ progressRef, active = true }) {
   const spanRefs = useRef([]);
   const underlineRefs = useRef([]);
 
   useEffect(() => {
+    if (!active) return;
     let rafId = 0;
     let lastCount = -1;
 
@@ -55,9 +56,9 @@ export default function ViewportFiveContact({ progressRef }) {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    tick();
     return () => cancelAnimationFrame(rafId);
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   const renderChars = (chars, offset, keyPrefix) =>
     chars.map((ch, idx) => {

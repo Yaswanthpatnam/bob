@@ -81,7 +81,7 @@ function drawHandDrawnBead(ctx, cx, cy, alpha) {
 /**
  * Vertical window-blind louver reveal with a hand-drawn chalk pull-thread on the left.
  */
-export default function VerticalPortraitCanvas({ progressRef }) {
+export default function VerticalPortraitCanvas({ progressRef, active = true }) {
   const canvasRef = useRef(null);
   const detailImgRef = useRef(null);
 
@@ -94,6 +94,7 @@ export default function VerticalPortraitCanvas({ progressRef }) {
   }, []);
 
   useEffect(() => {
+    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -103,7 +104,7 @@ export default function VerticalPortraitCanvas({ progressRef }) {
     const W = dataW + cordGutter;
     const H = dataH;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
 
@@ -214,9 +215,9 @@ export default function VerticalPortraitCanvas({ progressRef }) {
       rafId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
+    render();
     return () => cancelAnimationFrame(rafId);
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   return (
     <canvas

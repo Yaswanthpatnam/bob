@@ -48,30 +48,28 @@ body,
     radial-gradient(circle at 18% 85%, rgba(1, 30, 66, 0.35) 0%, transparent 55%);
 }
 
-/* Tactile paper/risograph grain across all viewports */
+/* Tactile paper/risograph grain across all viewports (GPU-light without full-screen blend-mode readback) */
 .print-grain-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 35;
-  opacity: 0.24;
-  mix-blend-mode: overlay;
+  opacity: 0.14;
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(255, 255, 255, 0.04) 0px,
-      rgba(255, 255, 255, 0.04) 1px,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
       transparent 1px,
       transparent 4px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.05) 0px,
-      rgba(0, 0, 0, 0.05) 1px,
+      rgba(0, 0, 0, 0.1) 0px,
+      rgba(0, 0, 0, 0.1) 1px,
       transparent 1px,
       transparent 5px
-    ),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+    );
 }
 
 /* Bottom-to-top pushed-card wind gust overlay */
@@ -99,6 +97,8 @@ body,
   inset: 0;
   width: 100%;
   height: 100dvh;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 
 /* Shared hand-drawn border canvas */
@@ -335,7 +335,6 @@ body,
   justify-content: center;
   width: 100%;
   height: 100%;
-  perspective: 1100px;
 }
 
 .flipbook-pad-canvas {
@@ -346,7 +345,7 @@ body,
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transform: rotate(-1.6deg) rotateX(6deg) rotateY(-4deg);
+  transform: rotate(-1.6deg);
   transition: transform 0.25s ease;
 }
 
@@ -462,7 +461,7 @@ body,
   touch-action: manipulation;
   will-change: transform;
   box-shadow: 0 7px 18px rgba(8, 12, 18, 0.34);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='scraptex'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23scraptex)' opacity='0.14'/%3E%3C/svg%3E");
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.08) 100%);
   clip-path: polygon(
     1.2% 3%, 12% 0.4%, 25% 2.8%, 38% 0.2%, 53% 3%, 68% 0.5%, 82% 2.6%, 94% 0.3%, 99% 3%,
     99.6% 24%, 97.6% 48%, 99.6% 74%, 98.4% 96%,

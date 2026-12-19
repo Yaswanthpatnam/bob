@@ -127,7 +127,7 @@ export default function App() {
     const hideAllExcept = (...keepIndices) => {
       layers.forEach((el, idx) => {
         if (!el || keepIndices.includes(idx)) return;
-        gsap.set(el, { autoAlpha: 0, pointerEvents: 'none', filter: 'blur(0px)', scale: 1, y: 0 });
+        gsap.set(el, { autoAlpha: 0, pointerEvents: 'none', clearProps: 'filter', scale: 1, y: 0 });
       });
     };
 
@@ -321,40 +321,42 @@ export default function App() {
           );
           activeTransTl.set(prevEl, { autoAlpha: 0, pointerEvents: 'none' }, 0.65);
 
-          gsap.set(nextEl, { autoAlpha: 0, pointerEvents: 'none', filter: 'blur(0px)', scale: 1, y: 0 });
+          gsap.set(nextEl, { autoAlpha: 0, pointerEvents: 'none', clearProps: 'filter', scale: 1, y: 0 });
           activeTransTl.set(nextEl, { pointerEvents: 'auto', autoAlpha: 1 }, 0.68);
           startRevealForViewport(1, 0.68);
         } else {
+          // Pure GPU sweep with zero cross-overlap: outgoing clears completely before incoming rises behind gust
           activeTransTl.to(
             prevEl,
-            { y: '-18vh', opacity: 0, filter: 'blur(14px)', duration: 0.5, ease: 'power3.in', force3D: true },
+            { y: '-22vh', opacity: 0, duration: 0.34, ease: 'power2.in', force3D: true },
             0.02
           );
-          activeTransTl.set(prevEl, { autoAlpha: 0, pointerEvents: 'none' }, 0.54);
+          activeTransTl.set(prevEl, { autoAlpha: 0, pointerEvents: 'none' }, 0.37);
 
-          gsap.set(nextEl, { autoAlpha: 0, y: '14vh', pointerEvents: 'none', filter: 'blur(10px)', force3D: true });
+          gsap.set(nextEl, { autoAlpha: 0, y: '10vh', pointerEvents: 'none', clearProps: 'filter', force3D: true });
           activeTransTl.to(
             nextEl,
-            { autoAlpha: 1, y: 0, filter: 'blur(0px)', pointerEvents: 'auto', duration: 0.58, ease: 'power3.out', force3D: true },
-            0.36
+            { autoAlpha: 1, y: 0, pointerEvents: 'auto', duration: 0.42, ease: 'power3.out', force3D: true },
+            0.38
           );
-          startRevealForViewport(nextIdx, 0.45);
+          startRevealForViewport(nextIdx, 0.42);
         }
         return;
       }
 
-      // Reverse transitions (VP_n -> VP_{n-1}): fast Gaussian blur return
+      // Reverse transitions (VP_n -> VP_{n-1}): fast GPU-friendly Gaussian blur return
       const prevEl = layers[prevIdx];
       const nextEl = layers[nextIdx];
 
       activeTransTl = gsap.timeline({
         onComplete: () => {
           hideAllExcept(nextIdx);
+          gsap.set(nextEl, { clearProps: 'filter' });
           if (nextIdx === 0) {
             gustProxy.value = 0;
             gustRef.current = 0;
             gsap.set(prevEl, { autoAlpha: 0, pointerEvents: 'none' });
-            gsap.set(nextEl, { autoAlpha: 1, pointerEvents: 'auto', filter: 'blur(0px)', scale: 1, y: 0 });
+            gsap.set(nextEl, { autoAlpha: 1, pointerEvents: 'auto', clearProps: 'filter', scale: 1, y: 0 });
           }
         },
       });
@@ -362,35 +364,36 @@ export default function App() {
       if (nextIdx === 0) {
         gsap.set(headlineRef.current, { y: 0, rotation: 0, scale: 0.94, opacity: 1, force3D: true });
         gsap.set(briefRef.current, { y: 0, rotation: 0, opacity: 1, force3D: true });
-        gsap.set(nextEl, { autoAlpha: 0, y: 0, filter: 'blur(22px)', scale: 1.04, pointerEvents: 'auto', force3D: true });
+        gsap.set(nextEl, { autoAlpha: 0, y: 0, filter: 'blur(7px)', scale: 1.02, pointerEvents: 'auto', force3D: true });
       } else {
-        gsap.set(nextEl, { autoAlpha: 0, y: 0, filter: 'blur(22px)', scale: 1.03, pointerEvents: 'auto', force3D: true });
+        gsap.set(nextEl, { autoAlpha: 0, y: 0, filter: 'blur(7px)', scale: 1.02, pointerEvents: 'auto', force3D: true });
       }
 
       activeTransTl.to(
         prevEl,
-        { opacity: 0, filter: 'blur(26px)', scale: 0.97, duration: 0.48, ease: 'power2.inOut', force3D: true },
+        { opacity: 0, scale: 0.97, duration: 0.28, ease: 'power2.in', force3D: true },
         0
       );
+      activeTransTl.set(prevEl, { autoAlpha: 0, pointerEvents: 'none' }, 0.29);
       if (nextIdx === 0) {
         activeTransTl.to(
           gustProxy,
-          { value: 0, duration: 0.45, ease: 'power2.out', onUpdate: () => { gustRef.current = gustProxy.value; } },
-          0.06
+          { value: 0, duration: 0.38, ease: 'power2.out', onUpdate: () => { gustRef.current = gustProxy.value; } },
+          0.05
         );
         activeTransTl.to(
           headlineRef.current,
-          { scale: 1, duration: 0.56, ease: 'power3.out', force3D: true },
-          0.1
+          { scale: 1, duration: 0.46, ease: 'power3.out', force3D: true },
+          0.08
         );
       } else {
-        startRevealForViewport(nextIdx, 0.12);
+        startRevealForViewport(nextIdx, 0.1);
       }
 
       activeTransTl.to(
         nextEl,
-        { autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.54, ease: 'power3.out', force3D: true },
-        0.08
+        { autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.42, ease: 'power3.out', force3D: true },
+        0.14
       );
     };
 
@@ -512,20 +515,20 @@ export default function App() {
 
       {/* VIEWPORT 2 */}
       <section ref={vp2StageRef} className="viewport-layer vp2-layer" aria-hidden={viewIndex !== 1}>
-        <ViewportTwoBorder progressRef={borderProgressRef} />
+        <ViewportTwoBorder progressRef={borderProgressRef} active={viewIndex === 1} />
         <div className="vp2-portrait-col">
-          <VerticalPortraitCanvas progressRef={portraitProgressRef} />
+          <VerticalPortraitCanvas progressRef={portraitProgressRef} active={viewIndex === 1} />
         </div>
         <div className="vp2-chalk-col">
-          <ChalkIntro progressRef={chalkProgressRef} />
+          <ChalkIntro progressRef={chalkProgressRef} active={viewIndex === 1} />
         </div>
       </section>
 
       {/* VIEWPORT 3 */}
       <section ref={vp3StageRef} className="viewport-layer vp3-layer" aria-hidden={viewIndex !== 2}>
-        <ViewportTwoBorder progressRef={vp3BorderProgressRef} />
+        <ViewportTwoBorder progressRef={vp3BorderProgressRef} active={viewIndex === 2} />
         <div className="vp3-left-col">
-          <ViewportThreeStory progressRef={vp3ChalkProgressRef} />
+          <ViewportThreeStory progressRef={vp3ChalkProgressRef} active={viewIndex === 2} />
         </div>
         <div className="vp3-right-col">
           <FlipbookPad active={viewIndex === 2} />
@@ -534,9 +537,9 @@ export default function App() {
 
       {/* VIEWPORT 4 */}
       <section ref={vp4StageRef} className="viewport-layer vp4-layer" aria-hidden={viewIndex !== 3}>
-        <ViewportTwoBorder progressRef={vp4BorderProgressRef} />
+        <ViewportTwoBorder progressRef={vp4BorderProgressRef} active={viewIndex === 3} />
         <div className="vp4-left-col">
-          <EarphonesSketchCanvas progressRef={vp4SketchProgressRef} />
+          <EarphonesSketchCanvas progressRef={vp4SketchProgressRef} active={viewIndex === 3} />
         </div>
         <div className="vp4-right-col">
           <WorkCollageBoard />
@@ -545,10 +548,10 @@ export default function App() {
 
       {/* VIEWPORT 5 */}
       <section ref={vp5StageRef} className="viewport-layer vp5-layer" aria-hidden={viewIndex !== 4}>
-        <CliffOceanCanvas active={viewIndex === 4} preload={viewIndex >= 3} />
-        <ViewportTwoBorder progressRef={vp5BorderProgressRef} />
+        <CliffOceanCanvas active={viewIndex === 4} canPreload={viewIndex === 3} />
+        <ViewportTwoBorder progressRef={vp5BorderProgressRef} active={viewIndex === 4} />
         <div className="vp5-top-left-sky">
-          <ViewportFiveContact progressRef={vp5ChalkProgressRef} />
+          <ViewportFiveContact progressRef={vp5ChalkProgressRef} active={viewIndex === 4} />
         </div>
       </section>
     </main>

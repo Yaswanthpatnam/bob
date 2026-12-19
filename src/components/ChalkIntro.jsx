@@ -13,10 +13,11 @@ const TOTAL_CHARS = LEAD_CHARS.length + BODY_CHARS.length;
  * Uses direct DOM span opacity updates via rAF (no React re-renders per frame)
  * so the porous SVG chalk filter stays razor-fast at 60fps.
  */
-export default function ChalkIntro({ progressRef }) {
+export default function ChalkIntro({ progressRef, active = true }) {
   const spanRefs = useRef([]);
 
   useEffect(() => {
+    if (!active) return;
     let rafId = 0;
     let lastCount = -1;
 
@@ -37,9 +38,9 @@ export default function ChalkIntro({ progressRef }) {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    tick();
     return () => cancelAnimationFrame(rafId);
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   return (
     <div className="chalk-intro-wrap">

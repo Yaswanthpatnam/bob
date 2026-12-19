@@ -152,12 +152,14 @@ export default function WorkCollageBoard() {
     const sheetH = H - padY * 2;
     const tornPts = buildRoughTornPolygon(padX, padY, sheetW, sheetH, 8181);
 
-    // 1. Soft physical drop shadow behind the torn paper sheet on the blue wall
+    // 1. Soft physical drop shadow behind the torn paper sheet (native shadowBlur, faster than ctx.filter)
     ctx.save();
-    ctx.translate(6, 12);
     tracePoly(ctx, tornPts);
-    ctx.fillStyle = 'rgba(2, 16, 40, 0.45)';
-    ctx.filter = 'blur(8px)';
+    ctx.shadowColor = 'rgba(2, 16, 40, 0.48)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 6;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#e6e0d0';
     ctx.fill();
     ctx.restore();
 

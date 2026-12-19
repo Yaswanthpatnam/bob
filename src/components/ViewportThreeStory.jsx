@@ -13,10 +13,11 @@ const TOTAL_CHARS = CHAR_ARRAYS.reduce((acc, arr) => acc + arr.length, 0);
  * Small porous chalk story rendered directly on the blue background (left side of Viewport 3),
  * sharing the exact same chalk font and #chalkPorous texture from Viewport 2.
  */
-export default function ViewportThreeStory({ progressRef }) {
+export default function ViewportThreeStory({ progressRef, active = true }) {
   const spanRefs = useRef([]);
 
   useEffect(() => {
+    if (!active) return;
     let rafId = 0;
     let lastCount = -1;
 
@@ -37,9 +38,9 @@ export default function ViewportThreeStory({ progressRef }) {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    tick();
     return () => cancelAnimationFrame(rafId);
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   let globalIndex = 0;
 

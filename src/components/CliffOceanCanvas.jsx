@@ -126,7 +126,7 @@ function drawMonochromeOcean(ctx, layout, phase, rand) {
   ctx.fillRect(clipL, horizonY, clipR - clipL, oceanH);
 
   // Perspective wave rows span the full ocean width behind the cliff polygon
-  const rowCount = w < 760 ? 54 : 78;
+  const rowCount = w < 760 ? 40 : 52;
   for (let r = 0; r < rowCount; r++) {
     const t = r / (rowCount - 1);
     const depth = Math.pow(t, 1.62);
@@ -136,7 +136,7 @@ function drawMonochromeOcean(ctx, layout, phase, rand) {
     const maxWaterX = baseY < horizonY + oceanH * 0.22 ? clipR : Math.min(clipR, cliffWallAtY(baseY) + 28);
     if (maxWaterX <= clipL + 8) continue;
 
-    const stepX = 11 + depth * 12;
+    const stepX = 15 + depth * 14;
     const strokeW = 0.7 + depth * 1.95;
     let prevX = clipL;
     let prevY = baseY + sampleOceanField(prevX, depth, w, phase).dy;
@@ -507,7 +507,7 @@ function drawCliffAndBob(ctx, layout, phase, rand) {
   ctx.clip();
 
   // Jagged fractured ink rock flutes descending down the shadow face (matching ref 2 engraving texture)
-  for (let x = cliffWallAtY(clipB) - 10; x < stepX + 26; x += 3.6) {
+  for (let x = cliffWallAtY(clipB) - 10; x < stepX + 26; x += 4.5) {
     const startY = ledgeY + (x - ledgeX) * 0.62 + (rand() - 0.5) * 10;
     if (startY >= clipB) continue;
 
@@ -804,31 +804,38 @@ function buildSceneLayout(w, h) {
  * Bob sitting on the edge, and skimming seagulls over the shared #024d95 blue background.
  * Defers offscreen frame baking until needed so cold initial load / Ctrl+Shift+R on VP1 stays instant.
  */
-export default function CliffOceanCanvas({ active = false, preload = false }) {
+export default function CliffOceanCanvas({ active = false, canPreload = false }) {
   const canvasRef = useRef(null);
   const activeRef = useRef(active);
-  const shouldPrepareRef = useRef(active || preload);
+  const stateRef = useRef({
+    w: 0,
+    h: 0,
+    dpr: 1,
+    layout: null,
+    frames: [],
+    nextBakeIdx: 0,
+    frameIdx: 0,
+  });
   activeRef.current = active;
-  shouldPrepareRef.current = active || preload;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const st = stateRef.current;
 
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
-    let frames = [];
-    let isBaked = false;
+    let bakeTimer = 0;
+    let rafId = 0;
+    let lastSwap = performance.now();
 
-    const bakeSingleFrame = (frameIdx, layout) => {
+    const bakeSingleFrame = (idx) => {
+      const { w, h, dpr, layout } = st;
       const off = document.createElement('canvas');
       off.width = w * dpr;
       off.height = h * dpr;
       const octx = off.getContext('2d');
-      const rand = seededRandom(5017 + frameIdx * 7919);
-      const phase = (frameIdx / FRAME_COUNT) * Math.PI * 2;
+      const rand = seededRandom(5017 + idx * 7919);
+      const phase = (idx / FRAME_COUNT) * Math.PI * 2;
 
       octx.save();
       octx.scale(dpr, dpr);
@@ -840,61 +847,81 @@ export default function CliffOceanCanvas({ active = false, preload = false }) {
       drawWoodcutClouds(octx, layout, phase, rand);
       drawMonochromeOcean(octx, layout, phase, rand);
       drawEmptyBoat(octx, layout, phase, rand);
-      drawSeagulls(octx, layout, frameIdx, rand, 'far');
+      drawSeagulls(octx, layout, idx, rand, 'far');
       drawCliffAndBob(octx, layout, phase, rand);
-      drawSeagulls(octx, layout, frameIdx, rand, 'near');
+      drawSeagulls(octx, layout, idx, rand, 'near');
 
       octx.restore();
       return off;
     };
 
-    const bakeFrames = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-
-      const layout = buildSceneLayout(w, h);
-      frames = Array.from({ length: FRAME_COUNT }, (_, frameIdx) => bakeSingleFrame(frameIdx, layout));
-      isBaked = true;
+    const drawCurrent = () => {
+      const frame = st.frames[st.frameIdx];
+      if (!frame) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(frame, 0, 0);
+      canvas.dataset.frame = String(st.frameIdx);
     };
+
+    const initLayout = () => {
+      st.w = window.innerWidth;
+      st.h = window.innerHeight;
+      st.dpr = Math.min(window.devicePixelRatio || 1, st.w > 1600 ? 1.2 : 1.35);
+      canvas.width = st.w * st.dpr;
+      canvas.height = st.h * st.dpr;
+      st.layout = buildSceneLayout(st.w, st.h);
+      st.frames = new Array(FRAME_COUNT).fill(null);
+      st.nextBakeIdx = 0;
+      st.frameIdx = 0;
+    };
+
+    const scheduleIdleBake = (delayMs = 45) => {
+      window.clearTimeout(bakeTimer);
+      if (st.nextBakeIdx >= FRAME_COUNT) return;
+      bakeTimer = window.setTimeout(() => {
+        if (st.frames.length === 0) initLayout();
+        if (st.nextBakeIdx < FRAME_COUNT) {
+          st.frames[st.nextBakeIdx] = bakeSingleFrame(st.nextBakeIdx);
+          if (st.nextBakeIdx === 0) drawCurrent();
+          st.nextBakeIdx += 1;
+          scheduleIdleBake(activeRef.current ? 32 : 85);
+        }
+      }, delayMs);
+    };
+
+    // Wait cleanly past VP4's reveal (~3.1s) before idle background pre-baking VP5 frames
+    if (canPreload && st.nextBakeIdx < FRAME_COUNT) {
+      scheduleIdleBake(3100);
+    }
 
     let resizeTimer = 0;
     const onResize = () => {
-      if (!isBaked) return;
+      if (st.frames.length === 0) return;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        bakeFrames();
-        drawCurrent();
-      }, 140);
+        initLayout();
+        scheduleIdleBake(20);
+      }, 160);
     };
     window.addEventListener('resize', onResize);
 
-    let rafId = 0;
-    let frameIdx = 0;
-    let lastSwap = performance.now();
-
-    const drawCurrent = () => {
-      if (!frames.length) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(frames[frameIdx], 0, 0);
-      canvas.dataset.frame = String(frameIdx);
-    };
-
     const loop = (now) => {
-      if (document.hidden) {
-        rafId = requestAnimationFrame(loop);
-        return;
-      }
-      if (shouldPrepareRef.current && !isBaked) {
-        bakeFrames();
-        drawCurrent();
-        lastSwap = now;
-      } else if (activeRef.current && isBaked && now - lastSwap >= FRAME_INTERVAL_MS) {
-        frameIdx = (frameIdx + 1) % FRAME_COUNT;
-        lastSwap = now;
-        drawCurrent();
+      if (!document.hidden && activeRef.current) {
+        if (st.frames.length === 0) {
+          initLayout();
+          st.frames[0] = bakeSingleFrame(0);
+          st.nextBakeIdx = 1;
+          drawCurrent();
+          lastSwap = now;
+          scheduleIdleBake(35);
+        } else if (now - lastSwap >= FRAME_INTERVAL_MS) {
+          const next = (st.frameIdx + 1) % FRAME_COUNT;
+          if (st.frames[next]) {
+            st.frameIdx = next;
+            lastSwap = now;
+            drawCurrent();
+          }
+        }
       }
       rafId = requestAnimationFrame(loop);
     };
@@ -903,10 +930,11 @@ export default function CliffOceanCanvas({ active = false, preload = false }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(bakeTimer);
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [canPreload]);
 
   return (
     <canvas

@@ -15,10 +15,11 @@ function seededRandom(seed) {
  * All four sides draw live simultaneously with natural hand wobble, dry-brush
  * chalk speckles, and slight corner crossings matching the chalk paragraph style.
  */
-export default function ViewportTwoBorder({ progressRef }) {
+export default function ViewportTwoBorder({ progressRef, active = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -47,7 +48,7 @@ export default function ViewportTwoBorder({ progressRef }) {
         const dx = x1 - x0;
         const dy = y1 - y0;
         const len = Math.hypot(dx, dy);
-        const steps = Math.max(80, Math.floor(len / 3));
+        const steps = Math.min(320, Math.max(75, Math.floor(len / 5)));
         const pts = [];
 
         const p1 = rand() * 10;
@@ -92,56 +93,56 @@ export default function ViewportTwoBorder({ progressRef }) {
     let rafId = 0;
 
     const render = () => {
-      const p = Math.max(0, Math.min(1, progressRef.current));
-      if (Math.abs(p - lastDrawn) > 0.0005) {
-        lastDrawn = p;
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
+      if (!document.hidden) {
+        const p = Math.max(0, Math.min(1, progressRef.current));
+        if (Math.abs(p - lastDrawn) > 0.0005) {
+          lastDrawn = p;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
 
-        if (p > 0.005) {
-          for (let s = 0; s < strokes.length; s++) {
-            const pts = strokes[s];
-            const maxIdx = Math.floor(p * (pts.length - 1));
+          if (p > 0.005) {
+            for (let s = 0; s < strokes.length; s++) {
+              const pts = strokes[s];
+              const maxIdx = Math.floor(p * (pts.length - 1));
 
-            for (let i = 1; i <= maxIdx; i++) {
-              const prev = pts[i - 1];
-              const cur = pts[i];
+              for (let i = 1; i <= maxIdx; i++) {
+                const prev = pts[i - 1];
+                const cur = pts[i];
 
-              // Primary porous chalk dab
-              ctx.strokeStyle = `rgba(244, 242, 236, ${cur.gap * 0.88})`;
-              ctx.lineWidth = cur.size;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(prev.x, prev.y);
-              ctx.lineTo(cur.x, cur.y);
-              ctx.stroke();
+                ctx.strokeStyle = `rgba(244, 242, 236, ${cur.gap * 0.88})`;
+                ctx.lineWidth = cur.size;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(prev.x, prev.y);
+                ctx.lineTo(cur.x, cur.y);
+                ctx.stroke();
 
-              // Secondary chalk-dust micro-speckle
-              if (cur.hasDust) {
-                ctx.fillStyle = `rgba(244, 242, 236, ${0.28 * cur.gap})`;
-                ctx.fillRect(
-                  cur.x + (s % 2 === 1 ? cur.dustOffset : cur.dustOffset * 0.4),
-                  cur.y + (s % 2 === 0 ? cur.dustOffset : cur.dustOffset * 0.4),
-                  1.5,
-                  1.5
-                );
+                if (cur.hasDust) {
+                  ctx.fillStyle = `rgba(244, 242, 236, ${0.28 * cur.gap})`;
+                  ctx.fillRect(
+                    cur.x + (s % 2 === 1 ? cur.dustOffset : cur.dustOffset * 0.4),
+                    cur.y + (s % 2 === 0 ? cur.dustOffset : cur.dustOffset * 0.4),
+                    1.5,
+                    1.5
+                  );
+                }
               }
             }
           }
-        }
 
-        ctx.restore();
+          ctx.restore();
+        }
       }
       rafId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
+    render();
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', buildHandDrawnSides);
     };
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   return <canvas ref={canvasRef} className="vp2-border-canvas" aria-hidden="true" />;
 }

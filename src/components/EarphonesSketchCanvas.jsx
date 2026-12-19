@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
  * Paints Yaswanth's earphones-to-the-sky white brush-ink portrait
  * (earphones-sketch.png) live onto the blue canvas as progressRef advances 0 -> 1.
  */
-export default function EarphonesSketchCanvas({ progressRef }) {
+export default function EarphonesSketchCanvas({ progressRef, active = true }) {
   const canvasRef = useRef(null);
   const imgRef = useRef(null);
   const maskCanvasRef = useRef(null);
@@ -20,13 +20,14 @@ export default function EarphonesSketchCanvas({ progressRef }) {
   }, []);
 
   useEffect(() => {
+    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
     const W = 640;
     const H = 451;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
 
@@ -81,9 +82,9 @@ export default function EarphonesSketchCanvas({ progressRef }) {
       rafId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
+    render();
     return () => cancelAnimationFrame(rafId);
-  }, [progressRef]);
+  }, [progressRef, active]);
 
   return (
     <canvas
